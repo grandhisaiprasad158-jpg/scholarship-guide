@@ -1,0 +1,263 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp && val <= request.time;
+    }
+
+    function isValidStringList(val, maxLen) {
+      return val is list && val.size() <= maxLen && (val.size() == 0 || val[0] is string);
+    }
+
+    function isValidProfile(data, userId) {
+      return data.userId == userId
+        && isValidString(data.fullName, 120)
+        && isValidString(data.state, 80)
+        && isValidString(data.category, 40)
+        && (data.familyIncome is int || data.familyIncome is float) && data.familyIncome >= 0 && data.familyIncome <= 100000000
+        && isValidString(data.educationLevel, 80)
+        && (data.percentage is int || data.percentage is float) && data.percentage >= 0 && data.percentage <= 100
+        && (!('dateOfBirth' in data) || isValidString(data.dateOfBirth, 40))
+        && (!('gender' in data) || isValidString(data.gender, 40))
+        && (!('district' in data) || isValidString(data.district, 80))
+        && (!('institution' in data) || isValidString(data.institution, 180))
+        && (!('course' in data) || isValidString(data.course, 120))
+        && (!('mobile' in data) || isValidString(data.mobile, 20))
+        && (!('bankName' in data) || isValidString(data.bankName, 120))
+        && (!('ifscCode' in data) || isValidString(data.ifscCode, 20))
+        && (!('accountHolder' in data) || isValidString(data.accountHolder, 120))
+        && (!('aadhaarLast4' in data) || isValidString(data.aadhaarLast4, 4))
+        && (!('preferredLanguage' in data) || isValidString(data.preferredLanguage, 40))
+        && (!('voiceAlertsEnabled' in data) || data.voiceAlertsEnabled is bool)
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidApplication(data, userId) {
+      return data.userId == userId
+        && isValidNonEmptyString(data.scholarshipId, 128)
+        && isValidNonEmptyString(data.scholarshipTitle, 200)
+        && isValidNonEmptyString(data.state, 80)
+        && data.status in ['DRAFT', 'SUBMITTED', 'UNDER_REVIEW']
+        && isValidString(data.applicantName, 120)
+        && (data.familyIncome is int || data.familyIncome is float) && data.familyIncome >= 0 && data.familyIncome <= 100000000
+        && (data.percentage is int || data.percentage is float) && data.percentage >= 0 && data.percentage <= 100
+        && isValidStringList(data.completedDocuments, 30)
+        && (!('awardAmount' in data) || isValidString(data.awardAmount, 120))
+        && (!('referenceCode' in data) || isValidString(data.referenceCode, 60))
+        && (!('dateOfBirth' in data) || isValidString(data.dateOfBirth, 40))
+        && (!('gender' in data) || isValidString(data.gender, 40))
+        && (!('district' in data) || isValidString(data.district, 80))
+        && (!('category' in data) || isValidString(data.category, 40))
+        && (!('educationLevel' in data) || isValidString(data.educationLevel, 80))
+        && (!('institution' in data) || isValidString(data.institution, 180))
+        && (!('course' in data) || isValidString(data.course, 120))
+        && (!('mobile' in data) || isValidString(data.mobile, 20))
+        && (!('bankName' in data) || isValidString(data.bankName, 120))
+        && (!('ifscCode' in data) || isValidString(data.ifscCode, 20))
+        && (!('accountHolder' in data) || isValidString(data.accountHolder, 120))
+        && (!('aadhaarLast4' in data) || isValidString(data.aadhaarLast4, 4))
+        && (!('voiceAutoFilled' in data) || data.voiceAutoFilled is bool)
+        && (!('notes' in data) || isValidString(data.notes, 1000))
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAlert(data, userId) {
+      return data.userId == userId
+        && isValidNonEmptyString(data.scholarshipId, 128)
+        && isValidNonEmptyString(data.title, 200)
+        && isValidNonEmptyString(data.state, 80)
+        && isValidNonEmptyString(data.awardSummary, 200)
+        && isValidStringList(data.requiredDocuments, 20)
+        && data.read is bool
+        && (!('provider' in data) || isValidString(data.provider, 160))
+        && (!('deadline' in data) || isValidString(data.deadline, 80))
+        && (!('applyWhere' in data) || isValidString(data.applyWhere, 240))
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCustomScholarship(data, userId) {
+      return data.userId == userId
+        && isValidNonEmptyString(data.title, 200)
+        && isValidNonEmptyString(data.provider, 160)
+        && isValidNonEmptyString(data.state, 80)
+        && (data.maxIncome is int || data.maxIncome is float) && data.maxIncome >= 0 && data.maxIncome <= 100000000
+        && (data.minPercentage is int || data.minPercentage is float) && data.minPercentage >= 0 && data.minPercentage <= 100
+        && isValidNonEmptyString(data.awardAmount, 120)
+        && isValidStringList(data.requiredDocuments, 20)
+        && data.newlyAdded is bool
+        && (!('categoryTags' in data) || isValidStringList(data.categoryTags, 15))
+        && (!('educationLevels' in data) || isValidStringList(data.educationLevels, 15))
+        && (!('deadline' in data) || isValidString(data.deadline, 80))
+        && (!('applyUrl' in data) || isValidString(data.applyUrl, 300))
+        && (!('applySteps' in data) || isValidStringList(data.applySteps, 10))
+        && (!('genderRestriction' in data) || isValidString(data.genderRestriction, 40))
+        && (!('summary' in data) || isValidString(data.summary, 1000))
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidProfile(incoming(), userId)
+        && incoming().keys().hasAll(['userId', 'fullName', 'state', 'category', 'familyIncome', 'educationLevel', 'percentage', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly([
+          'userId', 'fullName', 'dateOfBirth', 'gender', 'state', 'district', 'category',
+          'familyIncome', 'educationLevel', 'institution', 'course', 'percentage', 'mobile',
+          'bankName', 'ifscCode', 'accountHolder', 'aadhaarLast4', 'preferredLanguage',
+          'voiceAlertsEnabled', 'createdAt', 'updatedAt'
+        ]);
+
+      allow update: if isValidProfile(incoming(), userId)
+        && isOwner(userId)
+        && isValidId(userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName', 'dateOfBirth', 'gender', 'state', 'district', 'category',
+          'familyIncome', 'educationLevel', 'institution', 'course', 'percentage', 'mobile',
+          'bankName', 'ifscCode', 'accountHolder', 'aadhaarLast4', 'preferredLanguage',
+          'voiceAlertsEnabled', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /applications/{applicationId} {
+        allow get: if isOwner(userId) && isValidId(applicationId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && isValidId(applicationId)
+          && isValidApplication(incoming(), userId)
+          && incoming().keys().hasAll([
+            'userId', 'scholarshipId', 'scholarshipTitle', 'state', 'status',
+            'applicantName', 'familyIncome', 'percentage', 'completedDocuments',
+            'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'userId', 'scholarshipId', 'scholarshipTitle', 'state', 'awardAmount', 'status',
+            'referenceCode', 'applicantName', 'dateOfBirth', 'gender', 'district', 'category',
+            'familyIncome', 'educationLevel', 'institution', 'course', 'percentage', 'mobile',
+            'bankName', 'ifscCode', 'accountHolder', 'aadhaarLast4', 'completedDocuments',
+            'voiceAutoFilled', 'notes', 'createdAt', 'updatedAt'
+          ]);
+
+        allow update: if isValidApplication(incoming(), userId)
+          && isOwner(userId)
+          && isValidId(applicationId)
+          && incoming().userId == existing().userId
+          && incoming().scholarshipId == existing().scholarshipId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'scholarshipTitle', 'state', 'awardAmount', 'status', 'referenceCode',
+            'applicantName', 'dateOfBirth', 'gender', 'district', 'category',
+            'familyIncome', 'educationLevel', 'institution', 'course', 'percentage', 'mobile',
+            'bankName', 'ifscCode', 'accountHolder', 'aadhaarLast4', 'completedDocuments',
+            'voiceAutoFilled', 'notes', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(applicationId);
+      }
+
+      match /alerts/{alertId} {
+        allow get: if isOwner(userId) && isValidId(alertId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && isValidId(alertId)
+          && isValidAlert(incoming(), userId)
+          && incoming().keys().hasAll([
+            'userId', 'scholarshipId', 'title', 'state', 'awardSummary',
+            'requiredDocuments', 'read', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'userId', 'scholarshipId', 'title', 'state', 'provider', 'awardSummary',
+            'deadline', 'requiredDocuments', 'applyWhere', 'read', 'createdAt', 'updatedAt'
+          ]);
+
+        allow update: if isValidAlert(incoming(), userId)
+          && isOwner(userId)
+          && isValidId(alertId)
+          && incoming().userId == existing().userId
+          && incoming().scholarshipId == existing().scholarshipId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['read', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(alertId);
+      }
+
+      match /customScholarships/{scholarshipId} {
+        allow get: if isOwner(userId) && isValidId(scholarshipId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && isValidId(scholarshipId)
+          && isValidCustomScholarship(incoming(), userId)
+          && incoming().keys().hasAll([
+            'userId', 'title', 'provider', 'state', 'maxIncome', 'minPercentage',
+            'awardAmount', 'requiredDocuments', 'newlyAdded', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'userId', 'title', 'provider', 'state', 'categoryTags', 'educationLevels',
+            'maxIncome', 'minPercentage', 'awardAmount', 'deadline', 'applyUrl',
+            'applySteps', 'requiredDocuments', 'genderRestriction', 'summary',
+            'newlyAdded', 'createdAt', 'updatedAt'
+          ]);
+
+        allow update: if isValidCustomScholarship(incoming(), userId)
+          && isOwner(userId)
+          && isValidId(scholarshipId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'provider', 'state', 'categoryTags', 'educationLevels',
+            'maxIncome', 'minPercentage', 'awardAmount', 'deadline', 'applyUrl',
+            'applySteps', 'requiredDocuments', 'genderRestriction', 'summary',
+            'newlyAdded', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(scholarshipId);
+      }
+    }
+  }
+}

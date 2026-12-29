@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vidya Sahayak AI</string>
+    <string name="tagline">State Scholarship Guide &amp; Voice Assistant</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="nav_discover">Discover</string>
+    <string name="nav_voice">Voice AI</string>
+    <string name="nav_apps">My Apps</string>
+    <string name="nav_alerts">Alerts</string>
+    <string name="nav_profile">Profile</string>
+    <string name="notification_channel_name">Scholarship Alerts</string>
+    <string name="notification_channel_desc">Alerts for newly added state scholarships, deadlines, and required documents</string>
+</resources>

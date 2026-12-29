@@ -1,0 +1,132 @@
+{
+  "entities": {
+    "StudentProfile": {
+      "title": "StudentProfile",
+      "description": "Authenticated student profile used for scholarship eligibility checking and voice auto-fill.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "fullName": { "type": "string", "description": "Student full name." },
+        "dateOfBirth": { "type": "string", "description": "Date of birth string." },
+        "gender": { "type": "string", "description": "Gender category." },
+        "state": { "type": "string", "description": "Indian state or UT." },
+        "district": { "type": "string", "description": "District name." },
+        "category": { "type": "string", "description": "Reservation category (General, OBC, SC, ST, EWS, Minority)." },
+        "familyIncome": { "type": "integer", "description": "Annual family income in INR." },
+        "educationLevel": { "type": "string", "description": "Current education level." },
+        "institution": { "type": "string", "description": "School or college name." },
+        "course": { "type": "string", "description": "Degree, stream, or class." },
+        "percentage": { "type": "number", "description": "Latest academic percentage (0-100)." },
+        "mobile": { "type": "string", "description": "10-digit contact number." },
+        "bankName": { "type": "string", "description": "Bank name for DBT." },
+        "ifscCode": { "type": "string", "description": "Bank IFSC code." },
+        "accountHolder": { "type": "string", "description": "Account holder name." },
+        "aadhaarLast4": { "type": "string", "description": "Last 4 digits of Aadhaar for reference only." },
+        "preferredLanguage": { "type": "string", "description": "Spoken assistant language preference." },
+        "voiceAlertsEnabled": { "type": "boolean", "description": "Whether voice alerts are enabled." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "fullName", "state", "category", "familyIncome", "educationLevel", "percentage", "createdAt", "updatedAt"]
+    },
+    "ScholarshipApplication": {
+      "title": "ScholarshipApplication",
+      "description": "In-app scholarship application draft or submitted record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "scholarshipId": { "type": "string" },
+        "scholarshipTitle": { "type": "string" },
+        "state": { "type": "string" },
+        "awardAmount": { "type": "string" },
+        "status": { "type": "string", "enum": ["DRAFT", "SUBMITTED", "UNDER_REVIEW"] },
+        "referenceCode": { "type": "string" },
+        "applicantName": { "type": "string" },
+        "dateOfBirth": { "type": "string" },
+        "gender": { "type": "string" },
+        "district": { "type": "string" },
+        "category": { "type": "string" },
+        "familyIncome": { "type": "integer" },
+        "educationLevel": { "type": "string" },
+        "institution": { "type": "string" },
+        "course": { "type": "string" },
+        "percentage": { "type": "number" },
+        "mobile": { "type": "string" },
+        "bankName": { "type": "string" },
+        "ifscCode": { "type": "string" },
+        "accountHolder": { "type": "string" },
+        "aadhaarLast4": { "type": "string" },
+        "completedDocuments": { "type": "array", "description": "Checked document titles." },
+        "voiceAutoFilled": { "type": "boolean" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "scholarshipId", "scholarshipTitle", "state", "status", "applicantName", "familyIncome", "percentage", "completedDocuments", "createdAt", "updatedAt"]
+    },
+    "ScholarshipAlert": {
+      "title": "ScholarshipAlert",
+      "description": "Notification alert when a new scholarship is added with required documents summary.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "scholarshipId": { "type": "string" },
+        "title": { "type": "string" },
+        "state": { "type": "string" },
+        "provider": { "type": "string" },
+        "awardSummary": { "type": "string" },
+        "deadline": { "type": "string" },
+        "requiredDocuments": { "type": "array" },
+        "applyWhere": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "scholarshipId", "title", "state", "awardSummary", "requiredDocuments", "read", "createdAt", "updatedAt"]
+    },
+    "CustomScholarship": {
+      "title": "CustomScholarship",
+      "description": "User-added or AI-discovered state scholarship scheme persisted to catalog.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "provider": { "type": "string" },
+        "state": { "type": "string" },
+        "categoryTags": { "type": "array" },
+        "educationLevels": { "type": "array" },
+        "maxIncome": { "type": "integer" },
+        "minPercentage": { "type": "number" },
+        "awardAmount": { "type": "string" },
+        "deadline": { "type": "string" },
+        "applyUrl": { "type": "string" },
+        "applySteps": { "type": "array" },
+        "requiredDocuments": { "type": "array" },
+        "genderRestriction": { "type": "string" },
+        "summary": { "type": "string" },
+        "newlyAdded": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "provider", "state", "maxIncome", "minPercentage", "awardAmount", "requiredDocuments", "newlyAdded", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/StudentProfile" },
+      "description": "Owner-scoped student profile document for eligibility matching and voice auto-fill."
+    },
+    "/users/{userId}/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/ScholarshipApplication" },
+      "description": "Owner-scoped scholarship applications filled directly in the app."
+    },
+    "/users/{userId}/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/ScholarshipAlert" },
+      "description": "Owner-scoped new scholarship alerts and document reminders."
+    },
+    "/users/{userId}/customScholarships/{scholarshipId}": {
+      "schema": { "$ref": "#/entities/CustomScholarship" },
+      "description": "Owner-scoped newly added or discovered state scholarships."
+    }
+  }
+}

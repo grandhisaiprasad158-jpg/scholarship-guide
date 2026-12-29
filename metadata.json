@@ -1,0 +1,6 @@
+{
+  "name": "Vidya Sahayak AI",
+  "description": "State scholarship discovery, eligibility checker, document checklist, in-app applications, alerts, and AI voice auto-fill assistant for students.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
